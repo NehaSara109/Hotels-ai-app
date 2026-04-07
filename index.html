@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Staybnb AI - Discover stays that feel like home</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body>
+  <div class="page-shell">
+    <nav class="navbar">
+      <div class="nav-container">
+        <a href="/" class="nav-brand">
+          <span class="brand-mark"><i class="fas fa-air-freshener"></i></span>
+          <span>Staybnb AI</span>
+        </a>
+        <div class="nav-links">
+          <a href="/" class="nav-link active">Stays</a>
+          <a href="#" class="nav-link" onclick="openModal('loginModal')" id="loginLink">Login</a>
+          <a href="#" class="nav-link nav-link-accent" onclick="openModal('signupModal')" id="signupLink">Sign up</a>
+          <div class="user-menu" id="userMenu" style="display: none;">
+            <button class="user-menu-btn" id="userMenuBtn">
+              <span class="user-avatar-pill"><i class="fas fa-user"></i></span>
+              <span id="userName"></span>
+              <i class="fas fa-chevron-down"></i>
+            </button>
+            <div class="user-dropdown" id="userDropdown">
+              <a href="#" onclick="showProfile()">My Profile</a>
+              <a href="#" onclick="showPreferences()">Preferences</a>
+              <a href="#" onclick="showProfile()">My Bookings</a>
+              <a href="#" onclick="showFavorites()">Favorites</a>
+              <hr>
+              <a href="#" onclick="logout()">Logout</a>
+            </div>
+          </div>
+          <a href="/admin" class="nav-link">Admin</a>
+        </div>
+      </div>
+    </nav>
+
+    <main>
+      <section class="hero hero-airbnb">
+        <div class="hero-grid">
+          <div class="hero-copy">
+            <p class="eyebrow">Inspired by the Airbnb browsing experience</p>
+            <h1>Find a stay that matches your mood, not just your budget.</h1>
+            <p class="hero-subcopy">Explore villas, lofts, cabins, and boutique escapes with AI-powered recommendations, cleaner filters, and card-first discovery.</p>
+            <div class="hero-actions">
+              <a href="#searchPanel" class="primary-cta">Start exploring</a>
+              <button type="button" class="secondary-cta" onclick="document.getElementById('resultsSection').scrollIntoView({ behavior: 'smooth' })">See featured stays</button>
+            </div>
+            <div class="hero-stats">
+              <div class="hero-stat">
+                <strong>10+</strong>
+                <span>curated stays</span>
+              </div>
+              <div class="hero-stat">
+                <strong>8</strong>
+                <span>trip styles</span>
+              </div>
+              <div class="hero-stat">
+                <strong>AI</strong>
+                <span>recommendations</span>
+              </div>
+            </div>
+          </div>
+          <div class="hero-visual">
+            <div class="hero-card hero-card-main">
+              <span class="hero-card-tag">Guest favorite</span>
+              <h3>Coastal villas with pools</h3>
+              <p>Search homes with instant book, ocean views, and space for the whole group.</p>
+            </div>
+            <div class="hero-card hero-card-small">
+              <span class="hero-card-tag">This week</span>
+              <p>Cabins, lofts, and romantic cottages are trending.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="explore-strip">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">Browse by vibe</p>
+            <h2>Popular categories</h2>
+          </div>
+        </div>
+        <div class="category-row" id="categoryRow">
+          <button class="category-pill active" type="button" data-property-type="">All stays</button>
+          <button class="category-pill" type="button" data-property-type="Villa">Villas</button>
+          <button class="category-pill" type="button" data-property-type="Apartment">Apartments</button>
+          <button class="category-pill" type="button" data-property-type="Cabin">Cabins</button>
+          <button class="category-pill" type="button" data-property-type="Resort">Resorts</button>
+          <button class="category-pill" type="button" data-property-type="Cottage">Cottages</button>
+          <button class="category-pill" type="button" data-property-type="Treehouse">Treehouses</button>
+          <button class="category-pill" type="button" data-property-type="Hotel">Hotels</button>
+        </div>
+      </section>
+
+      <section class="search-section" id="searchPanel">
+        <div class="search-container">
+          <div class="search-panel">
+            <div class="section-heading">
+              <div>
+                <p class="eyebrow">Search smarter</p>
+                <h2>Plan your next stay</h2>
+              </div>
+              <p class="section-copy">Use the quick search bar for the essentials, then refine with Airbnb-style stay filters below.</p>
+            </div>
+
+            <form class="search-form" id="searchForm">
+              <div class="search-bar-shell">
+                <div class="search-bar-grid">
+                  <div class="search-bar-field">
+                    <label for="location">Where</label>
+                    <input type="text" id="location" name="location" placeholder="Search destinations">
+                  </div>
+                  <div class="search-bar-field">
+                    <label for="checkIn">Check in</label>
+                    <input type="date" id="checkIn" name="checkIn">
+                  </div>
+                  <div class="search-bar-field">
+                    <label for="checkOut">Check out</label>
+                    <input type="date" id="checkOut" name="checkOut">
+                  </div>
+                  <div class="search-bar-field">
+                    <label for="guests">Who</label>
+                    <select id="guests" name="guests">
+                      <option value="">Add guests</option>
+                      <option value="1">1 guest</option>
+                      <option value="2">2 guests</option>
+                      <option value="3">3 guests</option>
+                      <option value="4">4 guests</option>
+                      <option value="5">5 guests</option>
+                      <option value="6">6+ guests</option>
+                    </select>
+                  </div>
+                </div>
+                <button type="submit" class="search-btn">
+                  <i class="fas fa-search"></i>
+                  <span>Search</span>
+                </button>
+              </div>
+
+              <div class="filters-grid">
+                <div class="form-group">
+                  <label for="budget">Budget</label>
+                  <select id="budget" name="budget">
+                    <option value="">Any budget</option>
+                    <option value="low">Budget friendly</option>
+                    <option value="medium">Mid-range</option>
+                    <option value="high">Luxury</option>
+                  </select>
+                </div>
+
+                <div class="form-group">
+                  <label for="mood">Trip style</label>
+                  <select id="mood" name="mood">
+                    <option value="">All travel types</option>
+                    <option value="business">Business</option>
+                    <option value="family">Family</option>
+                    <option value="romantic">Romantic</option>
+                    <option value="adventure">Adventure</option>
+                    <option value="luxury">Luxury</option>
+                    <option value="boutique">Boutique</option>
+                    <option value="cultural">Cultural</option>
+                    <option value="eco">Eco-friendly</option>
+                  </select>
+                </div>
+
+                <div class="form-group">
+                  <label for="propertyType">Property type</label>
+                  <select id="propertyType" name="propertyType">
+                    <option value="">Any type</option>
+                    <option value="Hotel">Hotel</option>
+                    <option value="Resort">Resort</option>
+                    <option value="Villa">Villa</option>
+                    <option value="Apartment">Apartment</option>
+                    <option value="Cabin">Cabin</option>
+                    <option value="Cottage">Cottage</option>
+                    <option value="Condo">Condo</option>
+                    <option value="Townhouse">Townhouse</option>
+                    <option value="Treehouse">Treehouse</option>
+                    <option value="Chalet">Chalet</option>
+                  </select>
+                </div>
+
+                <div class="form-group">
+                  <label for="roomType">Room type</label>
+                  <select id="roomType" name="roomType">
+                    <option value="">Any room</option>
+                    <option value="Entire place">Entire place</option>
+                    <option value="Private room">Private room</option>
+                    <option value="Shared room">Shared room</option>
+                  </select>
+                </div>
+
+                <div class="form-group">
+                  <label for="minRating">Minimum rating</label>
+                  <select id="minRating" name="minRating">
+                    <option value="">Any rating</option>
+                    <option value="5">5 stars</option>
+                    <option value="4">4+ stars</option>
+                    <option value="3">3+ stars</option>
+                    <option value="2">2+ stars</option>
+                    <option value="1">1+ stars</option>
+                  </select>
+                </div>
+
+                <div class="form-group">
+                  <label for="minPrice">Min price</label>
+                  <input type="number" id="minPrice" name="minPrice" placeholder="$0" min="0">
+                </div>
+
+                <div class="form-group">
+                  <label for="maxPrice">Max price</label>
+                  <input type="number" id="maxPrice" name="maxPrice" placeholder="$20000" min="0">
+                </div>
+              </div>
+
+              <div class="amenities-block">
+                <label class="amenities-label">Amenities</label>
+                <div class="amenities-grid">
+                  <label class="amenity-checkbox"><input type="checkbox" name="amenities" value="WiFi"><span>WiFi</span></label>
+                  <label class="amenity-checkbox"><input type="checkbox" name="amenities" value="Pool"><span>Pool</span></label>
+                  <label class="amenity-checkbox"><input type="checkbox" name="amenities" value="Gym"><span>Gym</span></label>
+                  <label class="amenity-checkbox"><input type="checkbox" name="amenities" value="Restaurant"><span>Restaurant</span></label>
+                  <label class="amenity-checkbox"><input type="checkbox" name="amenities" value="Spa"><span>Spa</span></label>
+                  <label class="amenity-checkbox"><input type="checkbox" name="amenities" value="Parking"><span>Parking</span></label>
+                  <label class="amenity-checkbox"><input type="checkbox" name="amenities" value="Beach Access"><span>Beach access</span></label>
+                  <label class="amenity-checkbox"><input type="checkbox" name="amenities" value="Room Service"><span>Room service</span></label>
+                  <label class="amenity-checkbox"><input type="checkbox" name="amenities" value="Concierge"><span>Concierge</span></label>
+                  <label class="amenity-checkbox"><input type="checkbox" name="amenities" value="Business Center"><span>Business center</span></label>
+                </div>
+              </div>
+            </form>
+          </div>
+        </div>
+      </section>
+
+      <section class="results-section" id="resultsSection">
+        <div class="results-container">
+          <div class="results-header">
+            <div>
+              <p class="eyebrow">Places to stay</p>
+              <h2>Featured homes and hotels</h2>
+              <p class="results-meta" id="resultsMeta">Loading stays for you...</p>
+            </div>
+          </div>
+
+          <div id="loading" class="loading" style="display: none;">
+            <div class="loading-spinner"></div>
+            <p>Finding places that fit your trip...</p>
+          </div>
+
+          <div id="results" class="results-grid"></div>
+
+          <div id="no-results" class="no-results" style="display: none;">
+            <i class="fas fa-search"></i>
+            <h3>No stays matched this search</h3>
+            <p>Try loosening a filter or switching property type.</p>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div id="loginModal" class="modal" style="display: none;">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3>Login</h3>
+        <span class="modal-close">&times;</span>
+      </div>
+      <div class="modal-body">
+        <form id="loginForm">
+          <div class="form-group">
+            <label for="loginUsername">Username</label>
+            <input type="text" id="loginUsername" required>
+          </div>
+          <div class="form-group">
+            <label for="loginPassword">Password</label>
+            <input type="password" id="loginPassword" required>
+          </div>
+          <button type="submit" class="btn btn-primary">Login</button>
+        </form>
+        <p class="modal-footer">
+          Don't have an account?
+          <a href="#" onclick="closeModal('loginModal'); openModal('signupModal');">Sign up</a>
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <div id="signupModal" class="modal" style="display: none;">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3>Sign Up</h3>
+        <span class="modal-close">&times;</span>
+      </div>
+      <div class="modal-body">
+        <form id="signupForm">
+          <div class="form-group">
+            <label for="signupUsername">Username</label>
+            <input type="text" id="signupUsername" required>
+          </div>
+          <div class="form-group">
+            <label for="signupEmail">Email</label>
+            <input type="email" id="signupEmail" required>
+          </div>
+          <div class="form-group">
+            <label for="signupPassword">Password</label>
+            <input type="password" id="signupPassword" required>
+          </div>
+          <button type="submit" class="btn btn-primary">Sign Up</button>
+        </form>
+        <p class="modal-footer">
+          Already have an account?
+          <a href="#" onclick="closeModal('signupModal'); openModal('loginModal');">Login</a>
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <div id="bookingModal" class="modal" style="display: none;">
+    <div class="modal-content large-modal">
+      <div class="modal-header">
+        <h3>Request to Book</h3>
+        <span class="modal-close">&times;</span>
+      </div>
+      <div class="modal-body">
+        <div id="bookingHotelInfo" class="booking-hotel-summary"></div>
+
+        <div class="booking-dates-section">
+          <h4>Your Trip</h4>
+          <div class="dates-grid">
+            <div class="form-group">
+              <label for="bookingCheckIn">Check-in</label>
+              <input type="date" id="bookingCheckIn" required>
+            </div>
+            <div class="form-group">
+              <label for="bookingCheckOut">Check-out</label>
+              <input type="date" id="bookingCheckOut" required>
+            </div>
+          </div>
+        </div>
+
+        <div class="guests-section">
+          <h4>Guests</h4>
+          <div class="form-group">
+            <label for="bookingGuests">Number of Guests</label>
+            <select id="bookingGuests" required>
+              <option value="1">1 guest</option>
+              <option value="2">2 guests</option>
+              <option value="3">3 guests</option>
+              <option value="4">4 guests</option>
+              <option value="5">5 guests</option>
+              <option value="6">6 guests</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="booking-summary">
+          <h4>Price Details</h4>
+          <div class="price-breakdown">
+            <div class="price-row">
+              <span id="nightlyPrice">$0 x 0 nights</span>
+              <span id="subtotalPrice">$0</span>
+            </div>
+            <div class="price-row">
+              <span>Service fee</span>
+              <span id="serviceFee">$0</span>
+            </div>
+            <hr>
+            <div class="price-row total">
+              <span>Total</span>
+              <span id="totalPrice">$0</span>
+            </div>
+          </div>
+        </div>
+
+        <form id="bookingForm">
+          <button type="submit" class="btn btn-primary btn-large">
+            <i class="fas fa-calendar-check"></i> Request to Book
+          </button>
+        </form>
+
+        <div class="booking-footer">
+          <p>You won't be charged yet</p>
+          <small>By selecting the button above, you agree to the stay rules and booking terms.</small>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="hotelModal" class="modal" style="display: none;">
+    <div class="modal-content large-modal">
+      <div class="modal-header">
+        <h3 id="hotelModalTitle">Hotel Details</h3>
+        <span class="modal-close">&times;</span>
+      </div>
+      <div class="modal-body" id="hotelModalBody"></div>
+    </div>
+  </div>
+
+  <div id="reviewModal" class="modal" style="display: none;">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3>Write a Review</h3>
+        <span class="modal-close">&times;</span>
+      </div>
+      <div class="modal-body">
+        <div id="reviewHotelInfo"></div>
+        <form id="reviewForm">
+          <div class="form-group">
+            <label>Rating</label>
+            <div class="rating-stars">
+              <input type="radio" id="star5" name="rating" value="5"><label for="star5">★</label>
+              <input type="radio" id="star4" name="rating" value="4"><label for="star4">★</label>
+              <input type="radio" id="star3" name="rating" value="3"><label for="star3">★</label>
+              <input type="radio" id="star2" name="rating" value="2"><label for="star2">★</label>
+              <input type="radio" id="star1" name="rating" value="1"><label for="star1">★</label>
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="reviewComment">Comment</label>
+            <textarea id="reviewComment" rows="4" placeholder="Share your experience..."></textarea>
+          </div>
+          <button type="submit" class="review-btn">Submit Review</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div id="profileModal" class="modal" style="display: none;">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3>My Profile</h3>
+        <span class="modal-close">&times;</span>
+      </div>
+      <div class="modal-body" id="profileContent"></div>
+    </div>
+  </div>
+
+  <div id="bookingsModal" class="modal" style="display: none;">
+    <div class="modal-content large-modal">
+      <div class="modal-header">
+        <h3>My Bookings</h3>
+        <span class="modal-close">&times;</span>
+      </div>
+      <div class="modal-body" id="bookingsContent"></div>
+    </div>
+  </div>
+
+  <div id="favoritesModal" class="modal" style="display: none;">
+    <div class="modal-content large-modal">
+      <div class="modal-header">
+        <h3>My Favorite Hotels</h3>
+        <span class="modal-close">&times;</span>
+      </div>
+      <div class="modal-body" id="favoritesContent"></div>
+    </div>
+  </div>
+
+  <div id="preferencesModal" class="modal" style="display: none;">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3>My Preferences</h3>
+        <span class="modal-close">&times;</span>
+      </div>
+      <div class="modal-body">
+        <form id="preferencesForm">
+          <div class="form-group">
+            <label>Preferred Budget Range</label>
+            <select name="preferredBudget">
+              <option value="">No preference</option>
+              <option value="low">Budget friendly</option>
+              <option value="medium">Mid-range</option>
+              <option value="high">Luxury</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label>Preferred Travel Types</label>
+            <div class="amenities-grid">
+              <label class="amenity-checkbox"><input type="checkbox" name="preferredMoods" value="business"><span>Business</span></label>
+              <label class="amenity-checkbox"><input type="checkbox" name="preferredMoods" value="family"><span>Family</span></label>
+              <label class="amenity-checkbox"><input type="checkbox" name="preferredMoods" value="romantic"><span>Romantic</span></label>
+              <label class="amenity-checkbox"><input type="checkbox" name="preferredMoods" value="adventure"><span>Adventure</span></label>
+              <label class="amenity-checkbox"><input type="checkbox" name="preferredMoods" value="luxury"><span>Luxury</span></label>
+              <label class="amenity-checkbox"><input type="checkbox" name="preferredMoods" value="boutique"><span>Boutique</span></label>
+              <label class="amenity-checkbox"><input type="checkbox" name="preferredMoods" value="cultural"><span>Cultural</span></label>
+              <label class="amenity-checkbox"><input type="checkbox" name="preferredMoods" value="eco"><span>Eco-friendly</span></label>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>Minimum Rating</label>
+            <select name="preferredRating">
+              <option value="">Any Rating</option>
+              <option value="5">5 Stars</option>
+              <option value="4">4+ Stars</option>
+              <option value="3">3+ Stars</option>
+              <option value="2">2+ Stars</option>
+              <option value="1">1+ Stars</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label>Preferred Amenities</label>
+            <div class="amenities-grid">
+              <label class="amenity-checkbox"><input type="checkbox" name="preferredAmenities" value="WiFi"><span>WiFi</span></label>
+              <label class="amenity-checkbox"><input type="checkbox" name="preferredAmenities" value="Pool"><span>Pool</span></label>
+              <label class="amenity-checkbox"><input type="checkbox" name="preferredAmenities" value="Gym"><span>Gym</span></label>
+              <label class="amenity-checkbox"><input type="checkbox" name="preferredAmenities" value="Restaurant"><span>Restaurant</span></label>
+              <label class="amenity-checkbox"><input type="checkbox" name="preferredAmenities" value="Spa"><span>Spa</span></label>
+              <label class="amenity-checkbox"><input type="checkbox" name="preferredAmenities" value="Parking"><span>Parking</span></label>
+              <label class="amenity-checkbox"><input type="checkbox" name="preferredAmenities" value="Beach Access"><span>Beach Access</span></label>
+              <label class="amenity-checkbox"><input type="checkbox" name="preferredAmenities" value="Room Service"><span>Room Service</span></label>
+              <label class="amenity-checkbox"><input type="checkbox" name="preferredAmenities" value="Concierge"><span>Concierge</span></label>
+              <label class="amenity-checkbox"><input type="checkbox" name="preferredAmenities" value="Business Center"><span>Business Center</span></label>
+            </div>
+          </div>
+
+          <button type="submit" class="btn btn-primary">
+            <i class="fas fa-save"></i> Save Preferences
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>
